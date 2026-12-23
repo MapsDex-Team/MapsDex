@@ -1,7 +1,13 @@
 import discord
 from discord.ext.commands import FlagConverter, Range, flag
 
-from ballsdex.core.utils.transformers import BallTransform, EconomyTransform, RegimeTransform, SpecialTransform
+from ballsdex.core.utils.transformers import (
+    BallGroupTransform,
+    BallTransform,
+    EconomyTransform,
+    RegimeTransform,
+    SpecialTransform,
+)
 from settings.models import settings
 
 
@@ -35,9 +41,12 @@ class SpawnFlags(FlagConverter):
     special: SpecialTransform | None = flag(
         description="Force the countryball to have a special attribute when caught."
     )
+    group: BallGroupTransform | None = flag(
+        description="Spawn a random countryball from this group. Cannot be combined with countryball."
+    )
+    tier_range: str | None = flag(description="The tier range to spawn from (Tx-Ty). Only works with random spawns.")
     atk_bonus: int | None = flag(description="Force the countryball to have a specific attack bonus when caught.")
     hp_bonus: int | None = flag(description="Force the countryball to have a specific health bonus when caught.")
-    tier_range: str | None = flag(description="The tier range to spawn from (Tx-Ty). Only works with random spawns.")
 
 
 class GiveBallFlags(FlagConverter):
