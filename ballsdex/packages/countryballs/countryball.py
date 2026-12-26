@@ -218,11 +218,9 @@ class BallSpawnView(LayoutView):
         The ball instance must be unlocked from trades, and will be locked until caught or timed
         out.
         """
-        if await ball_instance.is_locked():
-            raise RuntimeError("This countryball is locked for a trade")
-
         # prevent countryball from being traded while spawned
-        await ball_instance.lock_for_trade()
+        if not await ball_instance.try_lock_for_trade():
+            raise RuntimeError("This countryball is locked for a trade")
 
         view = cls(bot, ball_instance.ball)
         view.ballinstance = ball_instance
@@ -381,9 +379,9 @@ class BallSpawnView(LayoutView):
                 dispatch(self.bot, BallSpawnedEvent(view=self, channel=channel))
                 return True
             else:
-                log.warning("Missing permission to spawn ball in channel %s.", channel)
+                log.debug("Missing permission to spawn ball in channel %s.", channel)
         except discord.Forbidden:
-            log.warning(f"Missing permission to spawn ball in channel {channel}.")
+            log.debug(f"Missing permission to spawn ball in channel {channel}.")
         except discord.HTTPException:
             log.error("Failed to spawn ball", exc_info=True)
         return False
